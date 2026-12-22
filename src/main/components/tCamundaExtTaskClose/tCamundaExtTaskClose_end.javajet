@@ -10,6 +10,21 @@
 	INode node = (INode)codeGenArgument.getArgument();
 	String cid = node.getUniqueName();	
     String fetchAndLock = ElementParameterParser.getValue(node, "__FETCH_AND_LOCK_COMPONENT__");
+    String fetchAndLockMissingMessage = null;
+    if (fetchAndLock == null || fetchAndLock.trim().isEmpty()) {
+        // no component chosen: take the only tCamundaExtTaskFetchAndLock of the job
+        java.util.List<? extends INode> fetchAndLockNodes = node.getProcess().getNodesOfType("tCamundaExtTaskFetchAndLock");
+        int countFetchAndLock = fetchAndLockNodes != null ? fetchAndLockNodes.size() : 0;
+        if (countFetchAndLock == 1) {
+            fetchAndLock = fetchAndLockNodes.get(0).getUniqueName();
+        } else {
+            fetchAndLock = "";
+            fetchAndLockMissingMessage = "No Fetch and Lock component chosen and the job contains " + countFetchAndLock + " tCamundaExtTaskFetchAndLock components. Choose one in the settings.";
+        }
+    }
+    if (fetchAndLockMissingMessage == null) {
+        fetchAndLockMissingMessage = "The Fetch and Lock component " + fetchAndLock + " has not been started before.";
+    }
 %>
 	de.jlo.talendcomp.camunda.externaltask.FetchAndLock fetchAndLock_<%=cid%> = (de.jlo.talendcomp.camunda.externaltask.FetchAndLock) globalMap.get("<%=fetchAndLock%>");
 	if (fetchAndLock_<%=cid%> != null) {

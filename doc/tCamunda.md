@@ -54,7 +54,7 @@ tCamundaExtTaskUpdateVariables sets variables of the process instance and does n
 ### The worker job
 
 - **tCamundaExtTaskFetchAndLock** starts the subjob and keeps fetching until its runtime is over. Every fetched task is one row of its output flow (in bulk mode: one row per fetch).
-- The answer components select the tCamundaExtTaskFetchAndLock in **Fetch and Lock component**. They take the worker id, the server, the HTTP connection and the current task id from it. They need no connection settings of their own.
+- The answer components select the tCamundaExtTaskFetchAndLock in **Fetch and Lock component**. They take the worker id, the server, the HTTP connection and the current task id from it. They need no connection settings of their own. If none is selected and the job contains exactly one tCamundaExtTaskFetchAndLock, that one is used; with none or several the job stops with an error that names the component.
 - An answer component is placed in the flow of the tasks (it runs once per incoming row) or in a subjob that is triggered per task (for example after a `tFlowToIterate`).
 - **tCamundaExtTaskClose** is connected with *OnSubjobOk* to the subjob of tCamundaExtTaskFetchAndLock.
 

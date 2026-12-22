@@ -18,7 +18,7 @@ The component needs no libraries of its own (setting `noJars`); the job must con
 
 | Setting (UI label) | Internal name | Input | Default | Description |
 |---|---|---|---|---|
-| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is answered. |
+| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is answered. Empty: the only tCamundaExtTaskFetchAndLock of the job. |
 | Schema Failure Response Variables | `SCHEMA` | Schema (fixed) | – | See the table below. |
 | Use values from incoming flow | `TAKE_VALUE_FROM_FLOW` | Check box | on | On: the values come from the columns of the incoming row. Off: from the table *Variables*. |
 | Variables | `VARIABLES` | Table | – | Only without values from the flow: one Java expression per schema column in *Value*; empty means null. |

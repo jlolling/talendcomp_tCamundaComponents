@@ -35,10 +35,29 @@
 	 boolean checkLockExpirationTime = "true".equals(ElementParameterParser.getValue(node, "__CHECK_LOCK_EXPIRATION__"));
 	 boolean suppressExpiredTasks = "true".equals(ElementParameterParser.getValue(node, "__SUPPRESS_EXPIRED_TASK__"));
     String fetchAndLock = ElementParameterParser.getValue(node, "__FETCH_AND_LOCK_COMPONENT__");
+    String fetchAndLockMissingMessage = null;
+    if (fetchAndLock == null || fetchAndLock.trim().isEmpty()) {
+        // no component chosen: take the only tCamundaExtTaskFetchAndLock of the job
+        java.util.List<? extends INode> fetchAndLockNodes = node.getProcess().getNodesOfType("tCamundaExtTaskFetchAndLock");
+        int countFetchAndLock = fetchAndLockNodes != null ? fetchAndLockNodes.size() : 0;
+        if (countFetchAndLock == 1) {
+            fetchAndLock = fetchAndLockNodes.get(0).getUniqueName();
+        } else {
+            fetchAndLock = "";
+            fetchAndLockMissingMessage = "No Fetch and Lock component chosen and the job contains " + countFetchAndLock + " tCamundaExtTaskFetchAndLock components. Choose one in the settings.";
+        }
+    }
+    if (fetchAndLockMissingMessage == null) {
+        fetchAndLockMissingMessage = "The Fetch and Lock component " + fetchAndLock + " has not been started before.";
+    }
 %>
 	de.jlo.talendcomp.camunda.externaltask.Response <%=cid%> = (de.jlo.talendcomp.camunda.externaltask.Response) globalMap.get("<%=cid%>");
 	if (<%=cid%> == null) {
-		<%=cid%> = new de.jlo.talendcomp.camunda.externaltask.Response((de.jlo.talendcomp.camunda.externaltask.FetchAndLock) globalMap.get("<%=fetchAndLock%>"));
+		de.jlo.talendcomp.camunda.externaltask.FetchAndLock fetchAndLock_<%=cid%> = (de.jlo.talendcomp.camunda.externaltask.FetchAndLock) globalMap.get("<%=fetchAndLock%>");
+		if (fetchAndLock_<%=cid%> == null) {
+			throw new Exception("<%=cid%>: <%=fetchAndLockMissingMessage%>");
+		}
+		<%=cid%> = new de.jlo.talendcomp.camunda.externaltask.Response(fetchAndLock_<%=cid%>);
 		<%=cid%>.setCheckLockExpiration(<%=checkLockExpirationTime%>);
 		<%=cid%>.setSuppressExpiredTasks(<%=suppressExpiredTasks%>);
 		globalMap.put("<%=cid%>", <%=cid%>);

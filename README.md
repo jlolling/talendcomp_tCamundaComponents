@@ -43,6 +43,7 @@ curl -u demo:demo -X POST -H 'Content-Type: application/json' \
 ## Release notes
 
 ### 8.4
+- The answer components and tCamundaExtTaskClose take the only tCamundaExtTaskFetchAndLock of the job when *Fetch and Lock component* is empty. Before, an empty choice gave a NullPointerException at runtime; with none or several Fetch and Lock components the error now names the component.
 - Date variables are sent in the default format of the Camunda REST API (`yyyy-MM-dd'T'HH:mm:ss.SSSZ`); before, a standard engine refused them. An engine configured with the old format `yyyy-MM-dd'T'HH:mm:ss` must be switched back to the default.
 - The lock expiration time is read with its time zone offset. Before, tCamundaExtTaskComplete considered tasks as expired if the engine ran in another time zone than the job.
 - tCamundaExtTaskComplete with *Suppress expired task* no longer sends the answer for an expired task.
