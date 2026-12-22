@@ -77,9 +77,11 @@ tCamundaExtTaskFetchAndLock and tCamundaStartProcessInstance have the same setti
 | Alternate end-point | `ALTERNATE_ENDPOINT` | Java code (String) | see the component | Only with *Use alternate end-point*. The complete URL of the resource, for example `"http://host:8080/engine-rest/engine/default/external-task"`. Needed if the REST API is not under `/engine-rest`. |
 | Camunda Server base URL | `CAMUNDA_SERVICE` | Java code (String) | `"http://localhost:8080"` | Only without alternate end-point. Protocol, host and port, without path. The components append `/engine-rest/engine/<engine>/...`. |
 | Camunda Engine | `CAMUNDA_ENGINE` | Java code (String) | `"default"` | Only without alternate end-point. Name of the process engine; an application server can run several engines. |
-| Need authentication | `NEED_AUTHENTICATION` | Check box | off | Sends the credentials with HTTP Basic authentication. The REST API of Camunda has no authentication by default; it must be activated in the engine. |
+| Need authentication | `NEED_AUTHENTICATION` | Check box | off | Sends the credentials with HTTP Basic authentication, already with the first request. The REST API of Camunda has no authentication by default; it must be activated in the engine (Camunda Run: `camunda.bpm.run.auth.enabled: true`). |
 | User | `CAMUNDA_USER` | Java code (String) | – | Only with *Need authentication*. |
 | Password | `CAMUNDA_PASSWORD` | Password | – | Only with *Need authentication*. |
+
+A wrong password gives HTTP 401 and is not repeated. Camunda locks a user for some seconds after a failed login, the time grows with every further failure, and after 10 failures the user is locked until an administrator unlocks it (`loginMaxAttempts`). Correct the credentials before starting a worker again and again.
 
 Where the REST API is found:
 
@@ -202,7 +204,7 @@ Several workers can run in parallel in one JVM, for example started by a control
 
 ## Test engine
 
-The project contains a Camunda 7.24 engine as Docker container to try the components, see the [README](../README.md#camunda-engine-for-tests-docker). It deploys the process `testProcess` with an external task in the topic `testTopic`; a BPMN error with the code `TEST_ERROR` is caught.
+The project contains a Camunda 7.24 engine as Docker container to try the components, see the [README](../README.md#camunda-engine-for-tests-docker). Its REST API needs Basic authentication with the user `demo` and the password `demo`. It deploys the process `testProcess` with an external task in the topic `testTopic`; a BPMN error with the code `TEST_ERROR` is caught.
 
 ## Known limitations
 

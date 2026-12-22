@@ -126,7 +126,7 @@ The values of the schema columns are also in `globalMap` under `<component name>
 
 The worker fetches tasks of the topic `testTopic` of the [test engine](tCamunda.md#test-engine) with the variable `productId` (Long), logs them and answers each task.
 
-1. Place a `tCamundaExtTaskFetchAndLock`. Base URL `"http://localhost:8080"`, *Worker ID* `"worker-1"`, *Topic name* `"testTopic"`, *Runtime* `60`.
+1. Place a `tCamundaExtTaskFetchAndLock`. Base URL `"http://localhost:8080"`, *Need authentication* with `"demo"` and `"demo"`, *Worker ID* `"worker-1"`, *Topic name* `"testTopic"`, *Runtime* `60`.
 2. Schema: `productId` (Long).
 3. Connect a `tMap` and a `tLogRow`. The `tMap` has one output per answer, with filters that decide about the answer: complete, update variables or failure.
 4. Connect the outputs to tCamundaExtTaskComplete, tCamundaExtTaskUpdateVariables and tCamundaExtTaskFailure. Select `tCamundaExtTaskFetchAndLock_1` in their *Fetch and Lock component*.
@@ -148,6 +148,6 @@ The basic settings (an older version without the alternate end-point and the lon
 | `The variable: ... is null` | The variable is null but the column is not nullable. |
 | `Parse variable: ... as JSON failed` | An Object column gets a variable that is no JSON. Use a String column. |
 | `Got status-code: 404` | Wrong base URL, engine name or alternate end-point. |
-| `Got status-code: 401` | Authentication needed or wrong credentials. |
+| `Got status-code: 401` | Authentication needed or wrong credentials. Also a user locked after failed logins, see [Connection settings](tCamunda.md#connection-settings). |
 | No rows although tasks exist | Wrong topic name, the tasks are locked by another worker, or the process instances are suspended. |
 | Tasks are delivered several times | The lock expired before the answer: raise the lock duration, use *multiply fetch size*, or lower *Max tasks to fetch*. |

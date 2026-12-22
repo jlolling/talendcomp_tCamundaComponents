@@ -65,7 +65,7 @@ The returned variables are also in `globalMap` under `<component name>.<column n
 ## Scenario: start instances for the test engine
 
 1. Place a `tFixedFlowInput` with a column `productId` (Long) and some rows, and a `tFlowToIterate`.
-2. Connect a tCamundaStartProcessInstance with *Iterate*. Base URL `"http://localhost:8080"`, *Process definition Key* `"testProcess"`, *Business key* `"product-" + globalMap.get("row1.productId")`.
+2. Connect a tCamundaStartProcessInstance with *Iterate*. Base URL `"http://localhost:8080"`, *Need authentication* with `"demo"` and `"demo"`, *Process definition Key* `"testProcess"`, *Business key* `"product-" + globalMap.get("row1.productId")`.
 3. Schema `productId` (Long), *Value* `((Long) globalMap.get("row1.productId"))`.
 4. Run the job: one instance per row is waiting at the external task in the topic `testTopic`. A worker with [tCamundaExtTaskFetchAndLock](tCamundaExtTaskFetchAndLock.md) can process them.
 
@@ -87,6 +87,7 @@ The picture shows an older installation whose REST API used the path `/rest`, th
 |---|---|
 | `No matching process definition with key: ...` | The key is wrong (it is the *Id* of the process, not its name), or the process is not deployed on this engine or tenant. |
 | `Got status-code: 404` | Wrong base URL, engine name or alternate end-point. |
+| `Got status-code: 401` | Authentication needed or wrong credentials, or the user is locked after failed logins, see [Connection settings](tCamunda.md#connection-settings). |
 | `Cannot convert value ... of type 'date'` | The REST API of the engine uses another date format, see [Known limitations](tCamunda.md#known-limitations). |
 | `Unsupported value type 'json'` | The engine has no Spin plugin, see [Sending variables](tCamunda.md#sending-variables). |
 | `Read timed out` | The process runs too long before its first wait state. Raise *Timeout for requests*, or add an asynchronous continuation (*Asynchronous before*) to the start event. The instance may exist already. |

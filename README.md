@@ -23,7 +23,8 @@ docker compose -f docker/compose.yaml up -d --build   # build and start
 docker compose -f docker/compose.yaml down            # stop and remove
 ```
 
-- REST API: `http://localhost:8080/engine-rest` (no authentication); as Camunda URL in the components use `http://localhost:8080`.
+- REST API: `http://localhost:8080/engine-rest` with HTTP Basic authentication, user `demo`, password `demo`. In the components use the Camunda URL `http://localhost:8080` with *Need authentication*.
+  Without authentication: `TESTENGINE_REST_AUTH_ENABLED=false docker compose -f docker/compose.yaml up -d`.
   The start URL for tCamundaStartProcessInstance is `http://localhost:8080/engine-rest/engine/default/process-definition/key/`.
 - Cockpit, Tasklist, Admin: `http://localhost:8080`, user `demo`, password `demo`.
 - Deployed process `testProcess` (`docker/camunda-engine/src/main/resources/bpmn/testProcess.bpmn`):
@@ -33,7 +34,7 @@ docker compose -f docker/compose.yaml down            # stop and remove
 
 Start an instance by hand:
 ```bash
-curl -X POST -H 'Content-Type: application/json' \
+curl -u demo:demo -X POST -H 'Content-Type: application/json' \
   -d '{"businessKey":"bk1","variables":{"productId":{"value":4711,"type":"Long"}}}' \
   http://localhost:8080/engine-rest/engine/default/process-definition/key/testProcess/start
 ```
@@ -47,7 +48,7 @@ curl -X POST -H 'Content-Type: application/json' \
 - tCamundaExtTaskComplete with *Suppress expired task* no longer sends the answer for an expired task.
 - Null and missing variables give null in String and Object columns (before the text `"null"` or an empty text). `BUSINESS_KEY` of tCamundaStartProcessInstance is null without business key.
 - Authentication works together with the alternate end-point.
-- Client errors (HTTP 4xx) are no longer repeated. tCamundaStartProcessInstance does not repeat a start after a read timeout, so an instance cannot be started twice; its *Timeout for requests* is now also the read timeout (before fixed 10 s).
+- Client errors (HTTP 4xx) are no longer repeated, also a 401 without body (wrong password): repeating it made Camunda lock the user. tCamundaStartProcessInstance does not repeat a start after a read timeout, so an instance cannot be started twice; its *Timeout for requests* is now also the read timeout (before fixed 10 s).
 - tCamundaExtTaskFetchAndLock: *Reuse http client for all requests* works, the stop expression works without *Timeout for requests*, and without long polling *Timeout for requests* is the read timeout.
 - A base URL ending with `/` works.
 - Removed settings without effect: *Process-Instance-ID* of tCamundaExtTaskBpmnError, *Debug* of tCamundaExtTaskUnlock. Corrected the long name of tCamundaExtTaskClose.
