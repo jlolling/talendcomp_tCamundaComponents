@@ -18,7 +18,7 @@ The component needs no libraries of its own (setting `noJars`); the job must con
 
 | Setting (UI label) | Internal name | Input | Default | Description |
 |---|---|---|---|---|
-| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is unlocked. Empty: the only tCamundaExtTaskFetchAndLock of the job. |
+| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is unlocked. |
 | Provide Task-ID separately | `TAKE_TASK_ID_FROM_DATA` | Check box | off | On: the task is given by *Task-ID* instead of the current task. Needed in bulk mode. |
 | Task-ID | `TASK_ID` | Java code (String) | – | Only with the option above: the id of the task. |
 

@@ -16,7 +16,7 @@ The component needs no libraries of its own (setting `noJars`).
 
 | Setting (UI label) | Internal name | Input | Default | Description |
 |---|---|---|---|---|
-| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock to close. Empty: the only tCamundaExtTaskFetchAndLock of the job. |
+| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock to close. |
 
 There are no return values.
 

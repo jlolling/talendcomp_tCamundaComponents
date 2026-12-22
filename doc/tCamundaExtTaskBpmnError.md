@@ -19,7 +19,7 @@ The component needs no libraries of its own (setting `noJars`); the job must con
 
 | Setting (UI label) | Internal name | Input | Default | Description |
 |---|---|---|---|---|
-| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is answered. Empty: the only tCamundaExtTaskFetchAndLock of the job. |
+| Fetch and Lock component | `FETCH_AND_LOCK_COMPONENT` | Selection (component) | – | The tCamundaExtTaskFetchAndLock whose task is answered. |
 | Schema BPMN Error Response | `SCHEMA` | Schema (fixed) | – | `errorCode` (String, not nullable) and `errorMessage` (String). |
 | Use values from incoming flow | `TAKE_VALUE_FROM_FLOW` | Check box | on | On: code and message come from the columns `errorCode` and `errorMessage` of the incoming row. Off: from the two fields below. |
 | Error Code | `ERROR_CODE` | Java code (String) | – | Only without values from the flow. The error code, as in the *Error code* of the error in the BPMN model, for example `"CUSTOMER_NOT_FOUND"`. Must not be empty. |

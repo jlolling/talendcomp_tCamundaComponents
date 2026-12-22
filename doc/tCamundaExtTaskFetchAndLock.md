@@ -129,7 +129,7 @@ The worker fetches tasks of the topic `testTopic` of the [test engine](tCamunda.
 1. Place a `tCamundaExtTaskFetchAndLock`. Base URL `"http://localhost:8080"`, *Need authentication* with `"demo"` and `"demo"`, *Worker ID* `"worker-1"`, *Topic name* `"testTopic"`, *Runtime* `60`.
 2. Schema: `productId` (Long).
 3. Connect a `tMap` and a `tLogRow`. The `tMap` has one output per answer, with filters that decide about the answer: complete, update variables or failure.
-4. Connect the outputs to tCamundaExtTaskComplete, tCamundaExtTaskUpdateVariables and tCamundaExtTaskFailure. Select `tCamundaExtTaskFetchAndLock_1` in their *Fetch and Lock component*, or leave it empty: with only one tCamundaExtTaskFetchAndLock in the job it is taken automatically.
+4. Connect the outputs to tCamundaExtTaskComplete, tCamundaExtTaskUpdateVariables and tCamundaExtTaskFailure. Select `tCamundaExtTaskFetchAndLock_1` in their *Fetch and Lock component*.
 5. Connect a tCamundaExtTaskClose with *OnSubjobOk*.
 6. Start some instances ([README](../README.md#camunda-engine-for-tests-docker)) and run the job.
 
