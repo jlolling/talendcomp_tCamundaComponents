@@ -29,7 +29,9 @@ public class CamundaClientTest {
 			java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("http://localhost:8080/engine-rest/version").openConnection();
 			c.setConnectTimeout(1000);
 			c.setReadTimeout(2000);
-			return c.getResponseCode() == 200;
+			int code = c.getResponseCode();
+			// 401: the test engine runs with Basic authentication (demo/demo)
+			return code == 200 || code == 401;
 		} catch (Exception e) {
 			return false;
 		}
@@ -41,6 +43,9 @@ public class CamundaClientTest {
 		FetchAndLock cc = new FetchAndLock();
 		globalMap.put("comp1", cc);
 		cc.setCamundaServiceURL("http://localhost:8080");
+		cc.setNeedAuthorization(true);
+		cc.setCamundaUser("demo");
+		cc.setCamundaPassword("demo");
 		cc.setWorkerId("camundaClientTest_" + System.currentTimeMillis());
 		cc.setNumberTaskToFetch(1);
 		cc.setMaxRetriesInCaseOfErrors(0);
@@ -52,7 +57,7 @@ public class CamundaClientTest {
 		cc.setStopTime(10);
 		while (cc.nextTask()) {
 			System.out.println(cc.getCurrentTaskId());
-			System.out.println(cc.getCurrentTaskVariableValueAsObject("productId", false, false));
+			System.out.println(cc.getCurrentTaskVariableValueAsObject("productId", true, true));
 		}
 		Assert.assertTrue(true);
 	}

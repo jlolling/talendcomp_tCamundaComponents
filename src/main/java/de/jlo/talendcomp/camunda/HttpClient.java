@@ -87,11 +87,9 @@ public class HttpClient {
             	}
             	statusCode = httpResponse.getStatusLine().getStatusCode();
             	statusMessage = httpResponse.getStatusLine().getReasonPhrase();
-            	if (expectResponse || (statusCode != 204 && statusCode != 205)) {
+            	responseContent = "";
+            	if (httpResponse.getEntity() != null) {
                 	responseContent = EntityUtils.toString(httpResponse.getEntity(), "UTF-8");
-                	if (Util.isEmpty(responseContent)) {
-                		throw new Exception("Empty response received.");
-                	}
             	}
             	try {
                 	httpResponse.close();
@@ -99,8 +97,12 @@ public class HttpClient {
             	} catch (Exception ce) {
             		// ignore
             	}
+            	// check the status first: an error answer can have no body (e.g. 401)
             	if (statusCode > 300) {
             		throw new HttpStatusException(statusCode, "Got status-code: " + statusCode + ", reason-phrase: " + statusMessage + ", response: " + responseContent);
+            	}
+            	if (expectResponse && Util.isEmpty(responseContent)) {
+            		throw new Exception("Empty response received. Status-code: " + statusCode);
             	}
             	break;
             } catch (Throwable e) {

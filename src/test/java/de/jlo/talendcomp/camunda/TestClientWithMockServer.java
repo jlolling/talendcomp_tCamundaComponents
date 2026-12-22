@@ -69,8 +69,8 @@ public class TestClientWithMockServer {
 		}
 		byte[] body = responseBody.getBytes(StandardCharsets.UTF_8);
 		exchange.getResponseHeaders().add("Content-Type", "application/json");
-		if (status == 204) {
-			exchange.sendResponseHeaders(204, -1);
+		if (status == 204 || body.length == 0) {
+			exchange.sendResponseHeaders(status, -1);
 		} else {
 			exchange.sendResponseHeaders(status, body.length);
 			try (OutputStream out = exchange.getResponseBody()) {
@@ -97,6 +97,22 @@ public class TestClientWithMockServer {
 			fail("404 must fail");
 		} catch (Exception e) {
 			assertTrue(e.getMessage(), e.getMessage().contains("Not repeated"));
+		}
+		assertEquals(1, requests.size());
+	}
+
+	@Test
+	public void testUnauthorizedWithoutBodyIsNotRepeated() throws Exception {
+		status = 401;
+		responseBody = "";
+		HttpClient client = createClient(3);
+		try {
+			client.post(baseUrl + "/test", new ObjectMapper().createObjectNode(), true);
+			fail("401 must fail");
+		} catch (Exception e) {
+			// a wrong password must not be repeated: Camunda locks the user after failed logins
+			assertTrue(e.getMessage(), e.getMessage().contains("Not repeated"));
+			assertTrue(e.getMessage(), e.getMessage().contains("status-code: 401"));
 		}
 		assertEquals(1, requests.size());
 	}
