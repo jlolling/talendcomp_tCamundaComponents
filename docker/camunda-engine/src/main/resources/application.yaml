@@ -20,3 +20,8 @@ camunda:
     generic-properties:
       properties:
         history-time-to-live: P1D
+
+testengine:
+  rest-auth:
+    # HTTP Basic authentication for /engine-rest (user demo, password demo)
+    enabled: true

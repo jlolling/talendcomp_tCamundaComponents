@@ -1,6 +1,7 @@
 # Local Camunda 7 engine for testing the components.
 #   docker compose -f docker/compose.yaml up -d --build
-# REST API: http://localhost:8080/engine-rest   Cockpit: http://localhost:8080 (demo/demo)
+# REST API: http://localhost:8080/engine-rest (Basic auth demo/demo)   Cockpit: http://localhost:8080 (demo/demo)
+# Without authentication: TESTENGINE_REST_AUTH_ENABLED=false docker compose -f docker/compose.yaml up -d
 services:
   camunda:
     build: ./camunda-engine
@@ -8,4 +9,6 @@ services:
     container_name: camunda-test-engine
     ports:
       - "8080:8080"
+    environment:
+      TESTENGINE_REST_AUTH_ENABLED: ${TESTENGINE_REST_AUTH_ENABLED:-true}
     restart: unless-stopped

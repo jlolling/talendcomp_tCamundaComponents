@@ -12,5 +12,5 @@ WORKDIR /app
 COPY --from=build /build/target/camunda-test-engine.jar app.jar
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=10 \
-  CMD curl -fs http://localhost:8080/engine-rest/version || exit 1
+  CMD curl -fs -u demo:demo http://localhost:8080/engine-rest/version || exit 1
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
