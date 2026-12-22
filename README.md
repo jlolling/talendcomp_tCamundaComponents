@@ -1,5 +1,8 @@
 # Talend components for Camunda
 Talend components that start Camunda 7 process instances and turn a Talend job into an external task worker.
+
+[Learn about the BPM Engine from Camunda](https://github.com/camunda/camunda-bpm-platform)
+
 The overview, installation, variable handling and known limitations are in the [suite documentation](doc/tCamunda.md).
 
 - [tCamundaStartProcessInstance](doc/tCamundaStartProcessInstance.md): starts a process instance with variables and business key
