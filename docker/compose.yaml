@@ -1,0 +1,11 @@
+# Local Camunda 7 engine for testing the components.
+#   docker compose -f docker/compose.yaml up -d --build
+# REST API: http://localhost:8080/engine-rest   Cockpit: http://localhost:8080 (demo/demo)
+services:
+  camunda:
+    build: ./camunda-engine
+    image: talendcomp-camunda-test-engine:7.24.0
+    container_name: camunda-test-engine
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
