@@ -6,7 +6,10 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.lang.management.ManagementFactory;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +19,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.TimeZone;
+
+import javax.management.ObjectName;
 
 import org.junit.After;
 import org.junit.Before;
@@ -268,6 +273,28 @@ public class TestClientWithMockServer {
 		assertNull(processInstance.getBusinessKey());
 		assertEquals(Boolean.FALSE, processInstance.getProcessInstanceEnded());
 		processInstance.close();
+	}
+
+	@Test
+	public void testCloseTwiceUnregistersMBeanOnce() throws Exception {
+		FetchAndLock fetchAndLock = new FetchAndLock();
+		fetchAndLock.setCamundaServiceURL(baseUrl);
+		fetchAndLock.setWorkerId("w-close-twice");
+		fetchAndLock.setTopicName("t");
+		fetchAndLock.registerMBean();
+		ObjectName name = new ObjectName("de.jlo.talendcomp.camundExtTask:type=CamundaExtTaskInfo,topic=t,workerId=w-close-twice");
+		assertTrue(ManagementFactory.getPlatformMBeanServer().isRegistered(name));
+		PrintStream originalErr = System.err;
+		ByteArrayOutputStream err = new ByteArrayOutputStream();
+		System.setErr(new PrintStream(err, true));
+		try {
+			fetchAndLock.close(); // tCamundaExtTaskClose
+			fetchAndLock.close(); // finally part of tCamundaExtTaskFetchAndLock
+		} finally {
+			System.setErr(originalErr);
+		}
+		assertFalse(ManagementFactory.getPlatformMBeanServer().isRegistered(name));
+		assertFalse(err.toString(), err.toString().contains("Unable to unregister mbean"));
 	}
 
 }

@@ -43,6 +43,7 @@ curl -u demo:demo -X POST -H 'Content-Type: application/json' \
 ## Release notes
 
 ### 8.4
+- No more message "Unable to unregister mbean" at the end of a job with JMX and tCamundaExtTaskClose: the connection was closed twice.
 - The answer components report an error naming the component when the chosen Fetch and Lock component has not run before, instead of a NullPointerException.
 - Date variables are sent in the default format of the Camunda REST API (`yyyy-MM-dd'T'HH:mm:ss.SSSZ`); before, a standard engine refused them. An engine configured with the old format `yyyy-MM-dd'T'HH:mm:ss` must be switched back to the default.
 - The lock expiration time is read with its time zone offset. Before, tCamundaExtTaskComplete considered tasks as expired if the engine ran in another time zone than the job.

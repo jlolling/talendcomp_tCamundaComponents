@@ -693,12 +693,17 @@ public class FetchAndLock extends CamundaClient {
 			mbeanCamundaExtTaskInfo.setFetchAndLock(null);
 		}
 		if (beanName != null) {
+			// close() runs twice (tCamundaExtTaskClose and the finally part of the component):
+			// unregister only once
 			MBeanServer mbs = ManagementFactory.getPlatformMBeanServer();
 			try {
-				mbs.unregisterMBean(beanName);
+				if (mbs.isRegistered(beanName)) {
+					mbs.unregisterMBean(beanName);
+				}
 			} catch (Exception e) {
-				System.err.println("Unable to unregister mbean: " + e.getMessage());
+				System.err.println("Unable to unregister mbean: " + beanName + ": " + e.getMessage());
 			}
+			beanName = null;
 		}
 	}
 	
