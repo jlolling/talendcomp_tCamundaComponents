@@ -34,8 +34,24 @@ public class Response extends CamundaClient {
 		this.setCamundaServiceURL(fetchAndLock.getCamundaServiceURL());
 		this.setAlternateEndpoint(fetchAndLock.getAlternateEndpoint());
 		this.setCamundaEngine(fetchAndLock.getCamundaEngine());
-		this.setHttpClient(fetchAndLock.getHttpClient());
 		this.mbeanCamundaExtTaskInfo = fetchAndLock.getCamundaExtTaskInfo();
+	}
+	
+	/**
+	 * The responses use the http client of the fetchAndLock component:
+	 * its credentials, timeouts and retry settings, and a new client if it creates one per fetch.
+	 */
+	@Override
+	public HttpClient getHttpClient() throws Exception {
+		return fetchAndLock.getHttpClient();
+	}
+	
+	/**
+	 * The http client belongs to the fetchAndLock component and is closed by it.
+	 */
+	@Override
+	public void close() {
+		// nothing to close
 	}
 	
 	public void addVariable(String varName, Object value, String pattern, String dataObjectTypName, String type) {
@@ -70,7 +86,12 @@ public class Response extends CamundaClient {
 		}
 	}
 	
-	private void checkTaskExpiration() throws Exception {
+	/**
+	 * Checks the lock expiration time of the task.
+	 * @return true if the task is expired and shall be skipped
+	 * @throws Exception if the task is expired and expired tasks are not suppressed
+	 */
+	private boolean checkTaskExpiration() throws Exception {
 		if (checkLockExpiration) {
 			Date taskLockExpirationTime = getTaskExpirationTime();
 			Date now = new Date();
@@ -79,11 +100,13 @@ public class Response extends CamundaClient {
 				String messageTimePart = "Expected response time: " + sdf.format(taskLockExpirationTime) + ", response attempt at: " + sdf.format(now);
 				if (suppressExpiredTasks) {
 					System.err.println("Task id: " + taskId + " has been expired and will be ignored. " + messageTimePart);
+					return true;
 				} else {
 					throw new Exception("Task id: " + taskId + " has been expired, Stop fetching. " + messageTimePart);
 				}
 			}
 		}
+		return false;
 	}
 	
 	private void notifiyFinishedTask() {
@@ -102,11 +125,15 @@ public class Response extends CamundaClient {
 			throw new IllegalStateException("workerId not provided by the fetchAndLock component");
 		}
 		setupTaskId();
-		checkTaskExpiration();
+		ObjectNode variables = currentVariablesNode;
+		currentVariablesNode = null; // set node to null to force creating a new one for the next complete call
+		if (checkTaskExpiration()) {
+			// expired and suppressed: the engine would refuse the answer or give it to the wrong worker
+			return;
+		}
 		ObjectNode requestPayload = objectMapper.createObjectNode();
 		requestPayload.put("workerId", workerId);
-		requestPayload.set("variables", currentVariablesNode);
-		currentVariablesNode = null; // set node to null to force creating a new one for the next complete call
+		requestPayload.set("variables", variables);
 		HttpClient client = getHttpClient();
 		long startTime = System.currentTimeMillis();
 		client.post(getExternalTaskEndpointURL() + "/" + taskId + "/complete", requestPayload, false);
@@ -143,6 +170,7 @@ public class Response extends CamundaClient {
 		HttpClient client = getHttpClient();
 		ObjectNode requestPayload = objectMapper.createObjectNode();
 		requestPayload.set("modifications", currentVariablesNode);
+		currentVariablesNode = null; // the next update starts with new variables
 		client.post(getProcessVariablesEndpointURL(processInstanceId), requestPayload, false);
 //		if (client.getStatusCode() != 204) {
 //			String message = "Update variables POST-payload: \n" + requestPayload.toString() + "\n failed: status-code: " + client.getStatusCode() + " message: " + client.getStatusMessage();

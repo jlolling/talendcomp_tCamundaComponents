@@ -2,6 +2,7 @@ package de.jlo.talendcomp.camunda;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 
 import org.apache.http.HttpEntity;
@@ -36,6 +37,26 @@ public class HttpClient {
 	private long waitMillisAfterError = 1000l;
 	private CloseableHttpClient closableHttpClient = null;
 	private HttpClientContext context = null;
+	private boolean retryAfterReadTimeout = true;
+	
+	/**
+	 * Error answer of the server (HTTP status above 300).
+	 */
+	public static class HttpStatusException extends Exception {
+		
+		private static final long serialVersionUID = 1L;
+		private final int statusCode;
+		
+		public HttpStatusException(int statusCode, String message) {
+			super(message);
+			this.statusCode = statusCode;
+		}
+		
+		public int getStatusCode() {
+			return statusCode;
+		}
+		
+	}
 	
 	public HttpClient(String urlStr, String user, String password, int timeout, int socketTimeout) throws Exception {
 		closableHttpClient = createCloseableClient(urlStr, user, password, timeout, socketTimeout);
@@ -79,17 +100,18 @@ public class HttpClient {
             		// ignore
             	}
             	if (statusCode > 300) {
-            		throw new Exception("Got status-code: " + statusCode + ", reason-phrase: " + statusMessage + ", response: " + responseContent);
+            		throw new HttpStatusException(statusCode, "Got status-code: " + statusCode + ", reason-phrase: " + statusMessage + ", response: " + responseContent);
             	}
             	break;
             } catch (Throwable e) {
-            	if (currentAttempt < maxRetriesInCaseOfErrors) {
+            	if (currentAttempt < maxRetriesInCaseOfErrors && isRetryable(e)) {
                 	// this can happen, we try it again
-                	LOG.warn("POST request: " + request.getURI() + " failed (" + (currentAttempt + 1) + ". attempt, " + (maxRetriesInCaseOfErrors - currentAttempt) + " retries left). \n   Payload: " + EntityUtils.toString(request.getEntity()) + "\n   Waiting " + waitMillisAfterError + "ms and retry request.", e);
+                	LOG.warn("POST request: " + request.getURI() + " failed (" + (currentAttempt + 1) + ". attempt, " + (maxRetriesInCaseOfErrors - currentAttempt) + " retries left). \n   Payload: " + (request.getEntity() != null ? EntityUtils.toString(request.getEntity()) : "") + "\n   Waiting " + waitMillisAfterError + "ms and retry request.", e);
                 	Thread.sleep(waitMillisAfterError);
             	} else {
 //                	LOG.error("POST request: " + request.getURI() + " failed (No retry left, max: " + maxRetriesInCaseOfErrors + "). \n   Payload: " + EntityUtils.toString(request.getEntity()), e);
-                	throw new Exception("POST request: " + request.getURI() + " failed. No retry left, max: " + maxRetriesInCaseOfErrors + ".\n   Payload: " + EntityUtils.toString(request.getEntity()), e);
+                	String reason = isRetryable(e) ? "No retry left, max: " + maxRetriesInCaseOfErrors + "." : "Not repeated: " + e.getMessage();
+                	throw new Exception("POST request: " + request.getURI() + " failed. " + reason + "\n   Payload: " + (request.getEntity() != null ? EntityUtils.toString(request.getEntity()) : ""), e);
             	}
             } finally {
             	if (httpResponse != null) {
@@ -104,9 +126,29 @@ public class HttpClient {
         return responseContent;
 	}
 
+	/**
+	 * Decides whether a failed request is repeated.
+	 * Client errors (HTTP 4xx) are refused on purpose by the server and are not repeated,
+	 * except 408 (request timeout) and 429 (too many requests).
+	 * A read timeout is only repeated if retryAfterReadTimeout is set, because the server
+	 * may have processed the request already.
+	 */
+	private boolean isRetryable(Throwable e) {
+		if (e instanceof HttpStatusException) {
+			int code = ((HttpStatusException) e).getStatusCode();
+			if (code >= 400 && code < 500 && code != 408 && code != 429) {
+				return false;
+			}
+		}
+		if (e instanceof SocketTimeoutException && retryAfterReadTimeout == false) {
+			return false;
+		}
+		return true;
+	}
+
 	public String post(String urlStr, JsonNode node, boolean expectResponse) throws Exception {
 		if (LOG.isDebugEnabled()) {
-			LOG.debug("POST " + urlStr + " body: " + node.toString());
+			LOG.debug("POST " + urlStr + " body: " + node);
 		}
         HttpPost request = new HttpPost(urlStr);
         request.getConfig();
@@ -137,7 +179,7 @@ public class HttpClient {
                         .setAuthenticationEnabled(true)
                         .build();
                 AuthCache authCache = new BasicAuthCache();
-                HttpHost httpHost = new HttpHost(url.getHost(), url.getPort());
+                HttpHost httpHost = new HttpHost(url.getHost(), url.getPort(), url.getProtocol());
                 authCache.put(httpHost, new BasicScheme());
                 context = HttpClientContext.create();
                 context.setCredentialsProvider(credsProvider);
@@ -183,6 +225,14 @@ public class HttpClient {
 		if (maxRetriesInCaseOfErrors != null) {
 			this.maxRetriesInCaseOfErrors = maxRetriesInCaseOfErrors;
 		}
+	}
+
+	public boolean isRetryAfterReadTimeout() {
+		return retryAfterReadTimeout;
+	}
+
+	public void setRetryAfterReadTimeout(boolean retryAfterReadTimeout) {
+		this.retryAfterReadTimeout = retryAfterReadTimeout;
 	}
 
 	public int getCurrentAttempt() {

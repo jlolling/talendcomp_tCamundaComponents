@@ -3,6 +3,7 @@ package de.jlo.talendcomp.camunda.externaltask;
 import java.lang.management.ManagementFactory;
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -100,7 +101,8 @@ public class FetchAndLock extends CamundaClient {
 				firstFetch = false;
 			}
 			if (reuseHttpClientForAllRequests == false) {
-				setHttpClient(null);
+				// the response components use the client of this component, they get the new one too
+				closeHttpClient();
 			}
 			HttpClient client = getHttpClient();
 			long startTime = System.currentTimeMillis();
@@ -294,19 +296,37 @@ public class FetchAndLock extends CamundaClient {
 		if (taskNode == null || taskNode.isNull()) {
 			throw new IllegalStateException("Task node cannot be null or a NullNode");
 		}
-		String s = taskNode.path("lockExpirationTime").asText();
-		if (s != null && s.trim().isEmpty() == false) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-			Date time = null;
-			try {
-				time = sdf.parse(s);
-			} catch (ParseException e) {
-				return null;
-			}
-			return time;
-		} else {
+		return parseLockExpirationTime(taskNode.path("lockExpirationTime").asText());
+	}
+
+	/**
+	 * Parses the lock expiration time sent by Camunda, respecting its time zone offset
+	 * (2026-12-22T21:31:22.430+0000). A time without offset is taken as local time.
+	 * @param s the time as text
+	 * @return the time or null if empty or not readable
+	 */
+	public static Date parseLockExpirationTime(String s) {
+		if (s == null || s.trim().isEmpty()) {
 			return null;
 		}
+		s = s.trim();
+		String[] patterns = new String[] {
+				"yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+				"yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+				"yyyy-MM-dd'T'HH:mm:ssZ",
+				"yyyy-MM-dd'T'HH:mm:ssXXX",
+				"yyyy-MM-dd'T'HH:mm:ss.SSS",
+				"yyyy-MM-dd'T'HH:mm:ss"};
+		for (String pattern : patterns) {
+			SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+			sdf.setLenient(false);
+			ParsePosition pos = new ParsePosition(0);
+			Date time = sdf.parse(s, pos);
+			if (time != null && pos.getIndex() == s.length()) {
+				return time;
+			}
+		}
+		return null;
 	}
 
 	public String getCurrentTaskProcessInstanceId() {
@@ -373,11 +393,18 @@ public class FetchAndLock extends CamundaClient {
 		}
 	}
 	
+	/**
+	 * @return the value node of the variable, or null (Java null) if the variable is null or missing
+	 */
 	private JsonNode getCurrentTaskVariableValueNode(String varName, boolean missingAllowed, boolean nullable) throws Exception {
 		if (currentRawTask == null || currentRawTask.isNull()) {
 			throw new IllegalStateException("Current task not fetched");
 		}
-		return getTaskVariableValueNode(currentRawTask, varName, missingAllowed, nullable);
+		JsonNode valueNode = getTaskVariableValueNode(currentRawTask, varName, missingAllowed, nullable);
+		if (valueNode == null || valueNode.isNull() || valueNode.isMissingNode()) {
+			return null;
+		}
+		return valueNode;
 	}
 
 	public JsonNode getCurrentTaskVariableValueAsObject(String varName, boolean missingAllowed, boolean nullable) throws Exception {
