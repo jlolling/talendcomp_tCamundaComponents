@@ -7,6 +7,7 @@ import org.apache.log4j.BasicConfigurator;
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
 import org.junit.Assert;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -20,11 +21,31 @@ public class CamundaClientTest {
 		Logger.getRootLogger().setLevel(Level.DEBUG);
 	}
 	
+	/**
+	 * The test needs the Camunda test engine (docker/compose.yaml) and is skipped without it.
+	 */
+	private static boolean isEngineAvailable() {
+		try {
+			java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("http://localhost:8080/engine-rest/version").openConnection();
+			c.setConnectTimeout(1000);
+			c.setReadTimeout(2000);
+			int code = c.getResponseCode();
+			// 401: the test engine runs with Basic authentication (demo/demo)
+			return code == 200 || code == 401;
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
 	@Test
 	public void testFetchAndLock() throws Exception {
+		Assume.assumeTrue("Camunda test engine not running at localhost:8080", isEngineAvailable());
 		FetchAndLock cc = new FetchAndLock();
 		globalMap.put("comp1", cc);
 		cc.setCamundaServiceURL("http://localhost:8080");
+		cc.setNeedAuthorization(true);
+		cc.setCamundaUser("demo");
+		cc.setCamundaPassword("demo");
 		cc.setWorkerId("camundaClientTest_" + System.currentTimeMillis());
 		cc.setNumberTaskToFetch(1);
 		cc.setMaxRetriesInCaseOfErrors(0);
@@ -33,35 +54,13 @@ public class CamundaClientTest {
 		cc.setLockDuration(5000);
 		cc.setTimeBetweenFetches(1000);
 		cc.setWaitMillisAfterError(10000);
-		cc.setStopTime(60);
+		cc.setStopTime(10);
 		while (cc.nextTask()) {
 			System.out.println(cc.getCurrentTaskId());
-			System.out.println(cc.getCurrentTaskVariableValueAsObject("productId", false, false));
+			System.out.println(cc.getCurrentTaskVariableValueAsObject("productId", true, true));
 		}
 		Assert.assertTrue(true);
 	}
 
-//	@Test
-//	public void testConnect() throws Exception {
-//		FetchAndLock cc = new FetchAndLock();
-//		globalMap.put("comp1", cc);
-//		cc.setCamundaServiceURL("http://camundacdh01.gvl.local:8080");
-//		cc.setCamundaUser("talend_prod");
-//		cc.setCamundaPassword("8CR!Sy%AT?TVYE476XeB");
-//		cc.setWorkerId("camundaClientTest_" + System.currentTimeMillis());
-//		cc.setNumberTaskToFetch(1);
-//		cc.setMaxRetriesInCaseOfErrors(4);
-//		cc.setTopicName("calculateConflict");
-//		cc.addVariable("calculateConflict");
-//		cc.setLockDuration(5000);
-//		cc.setTimeBetweenFetches(1000);
-//		cc.setWaitMillisAfterError(10000);
-//		cc.setStopTime(60);
-//		while (cc.nextTask()) {
-//			System.out.println(cc.getCurrentTaskId());
-//			System.out.println(cc.getCurrentTaskVariableValueAsObject("calculateConflict", false, false));
-//		}
-//		Assert.assertTrue(true);
-//	}
 
 }

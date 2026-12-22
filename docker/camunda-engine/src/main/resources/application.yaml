@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    # in-memory: every container start begins with an empty engine
+    url: jdbc:h2:mem:camunda;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=false
+    username: sa
+    password: ""
+
+camunda:
+  bpm:
+    admin-user:
+      id: demo
+      password: demo
+    filter:
+      create: All tasks
+    # deploys every *.bpmn on the classpath (src/main/resources/bpmn)
+    auto-deployment-enabled: true
+    generic-properties:
+      properties:
+        history-time-to-live: P1D
+
+testengine:
+  rest-auth:
+    # HTTP Basic authentication for /engine-rest (user demo, password demo)
+    enabled: true

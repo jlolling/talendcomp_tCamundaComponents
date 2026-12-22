@@ -111,7 +111,6 @@
 <%	if (waitTimeAfterError != null && waitTimeAfterError.trim().isEmpty() == false) { %>
 	<%=cid%>.setWaitMillisAfterError(<%=waitTimeAfterError%>);
 <%	} %>
-<%	if (timeout != null && timeout.trim().isEmpty() == false) { %>
 <% if (stopExpression != null && stopExpression.trim().isEmpty() == false) { %>
 	<%=cid%>.setStopFetchingCheck(new de.jlo.talendcomp.camunda.externaltask.StopFetchingCheck() {
 			@Override
@@ -120,9 +119,19 @@
 			}
 	});
 <%	} %>
+<%	if (timeout != null && timeout.trim().isEmpty() == false) { %>
 	<%=cid%>.setTimeout(<%=timeout%>);
 <%	} %>
-	<%=cid%>.setupLongPolling(<%=useLongPolling%>, <%=longPollingTimeout%>);
+	<%=cid%>.setReuseHttpClientForAllRequests(<%=reuseHttpClient%>);
+<%	if (useLongPolling) { %>
+	// the long polling timeout is also the read timeout
+	<%=cid%>.setupLongPolling(true, <%=longPollingTimeout%>);
+<%	} else { %>
+	<%=cid%>.setupLongPolling(false, null);
+<%		if (timeout != null && timeout.trim().isEmpty() == false) { %>
+	<%=cid%>.setSocketTimeout(<%=timeout%>);
+<%		} %>
+<%	} %>
 <%	if (returnAllTasksCurrentlyFetched) {
 		for (int x = 0; x < varList.size(); x++) {
 			Map<String, String> var = varList.get(x);

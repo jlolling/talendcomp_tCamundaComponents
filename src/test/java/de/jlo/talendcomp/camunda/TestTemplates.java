@@ -13,6 +13,7 @@ import org.junit.Test;
 
 import de.jlo.talendcomp.javajet.JetComponent;
 import de.jlo.talendcomp.javajet.JetTemplateException;
+import de.jlo.talendcomp.javajet.mock.FakeNode;
 
 /**
  * Translates and compiles all javajet templates (mock-talend-javajet) and generates
@@ -50,6 +51,22 @@ public class TestTemplates {
 			}
 		}
 		assertTrue(String.join("\n", errors), errors.isEmpty());
+	}
+
+	private static final String[] RESPONSE_COMPONENTS = {
+		"tCamundaExtTaskComplete", "tCamundaExtTaskUpdateVariables", "tCamundaExtTaskBpmnError",
+		"tCamundaExtTaskFailure", "tCamundaExtTaskUnlock"};
+
+	@Test
+	public void testErrorIfFetchAndLockHasNotRun() {
+		for (String name : RESPONSE_COMPONENTS) {
+			JetComponent comp = components.get(name);
+			FakeNode node = comp.createNode(name + "_1");
+			node.setParam("FETCH_AND_LOCK_COMPONENT", "tCamundaExtTaskFetchAndLock_1");
+			String code = comp.generate(JetComponent.MAIN, node);
+			assertTrue(name + ":\n" + code, code.contains("globalMap.get(\"tCamundaExtTaskFetchAndLock_1\")"));
+			assertTrue(name + ":\n" + code, code.contains("The Fetch and Lock component tCamundaExtTaskFetchAndLock_1 has not been started before."));
+		}
 	}
 
 }

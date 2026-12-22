@@ -23,6 +23,9 @@ public abstract class CamundaClient {
 	private long waitMillisAfterError = 1000l;
 	private int timeout = 10000;
 	private int socketTimeout = 10000;
+	private boolean retryAfterReadTimeout = true;
+	/** Date format of the Camunda REST API (default of the engine) */
+	public static final String CAMUNDA_DATE_PATTERN = "yyyy-MM-dd'T'HH:mm:ss.SSSZ";
 	protected final static ObjectMapper objectMapper = new ObjectMapper();
 	private Locale defaultLocale = Locale.ENGLISH;
 	private String camundaEngine = "default";
@@ -39,8 +42,11 @@ public abstract class CamundaClient {
 			if (cachedHttpClient != null) {
 				return cachedHttpClient;
 			} else {
-				HttpClient httpClient = new HttpClient(camundaServiceEndpointURL, camundaUser, camundaPassword, timeout, socketTimeout);
+				// the URL is only used to find the host for the authentication
+				String url = camundaServiceEndpointURL != null ? camundaServiceEndpointURL : alternativeEndpoint;
+				HttpClient httpClient = new HttpClient(url, camundaUser, camundaPassword, timeout, socketTimeout);
 				httpClient.setMaxRetriesInCaseOfErrors(maxRetriesInCaseOfErrors);
+				httpClient.setRetryAfterReadTimeout(retryAfterReadTimeout);
 				httpClient.setWaitMillisAfterError(waitMillisAfterError);
 				cachedHttpClient = httpClient;
 				return cachedHttpClient;
@@ -54,8 +60,9 @@ public abstract class CamundaClient {
 
 	public void setCamundaServiceURL(String camundaURL) {
 		if (Util.isEmpty(camundaURL) == false) {
-			if (camundaURL.endsWith("/")) {
-				camundaURL = camundaURL.substring(0, camundaURL.length());
+			camundaURL = camundaURL.trim();
+			while (camundaURL.endsWith("/")) {
+				camundaURL = camundaURL.substring(0, camundaURL.length() - 1);
 			}
 			this.camundaServiceEndpointURL = camundaURL;
 		}
@@ -187,11 +194,32 @@ public abstract class CamundaClient {
 		}
 	}
 
-	public void close() {
-		if (cachedHttpClient != null) {
-			cachedHttpClient.close();
-			cachedHttpClient = null;
+	/**
+	 * Closes the current http client. The next request creates a new one.
+	 */
+	protected void closeHttpClient() {
+		synchronized (lock) {
+			if (cachedHttpClient != null) {
+				cachedHttpClient.close();
+				cachedHttpClient = null;
+			}
 		}
+	}
+
+	public void close() {
+		closeHttpClient();
+	}
+
+	public boolean isRetryAfterReadTimeout() {
+		return retryAfterReadTimeout;
+	}
+
+	/**
+	 * @param retryAfterReadTimeout false: a request that ran into the read timeout is not repeated,
+	 * because the server may have processed it already
+	 */
+	public void setRetryAfterReadTimeout(boolean retryAfterReadTimeout) {
+		this.retryAfterReadTimeout = retryAfterReadTimeout;
 	}
 	
 	public ObjectNode addVariableNode(ObjectNode requestNode, String varName, Object value, String pattern, String dataObjectTypName, String type) {
@@ -204,7 +232,7 @@ public abstract class CamundaClient {
 		ObjectNode varNode = requestNode.with(varName);
 		if (value != null) {
 			if (value instanceof Date) {
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+				SimpleDateFormat sdf = new SimpleDateFormat(CAMUNDA_DATE_PATTERN);
 				String strValue = sdf.format((Date) value);
 				varNode.put("value", strValue);
 				varNode.put("type", "date");

@@ -19,11 +19,16 @@ public class ProcessInstance extends CamundaClient {
 	private boolean withVariablesInReturn = false;
 	private String businessKey = null;
 	
+	public ProcessInstance() {
+		// a start that ran into the read timeout may have started the instance already: do not repeat it
+		setRetryAfterReadTimeout(false);
+	}
+	
 	public void addStartVariable(String varName, Object value, String dataObjectTypName, String type) {
 		if (currentRequestVariablesNode == null) {
 			currentRequestVariablesNode = objectMapper.createObjectNode();
 		}
-		addVariableNode(currentRequestVariablesNode, varName, value, "yyyy-MM-dd'T'HH:mm:ss", dataObjectTypName, type);
+		addVariableNode(currentRequestVariablesNode, varName, value, CAMUNDA_DATE_PATTERN, dataObjectTypName, type);
 	}
 
 	private JsonNode getCurrentResponseVariableValueNode(String varName, boolean nullable) throws Exception {
@@ -230,7 +235,7 @@ public class ProcessInstance extends CamundaClient {
 	public String getProcessInstanceId() throws Exception {
 		checkResponseAvailable();
 		JsonNode node = currentResponseNode.get("id");
-		if (node != null) {
+		if (node != null && node.isNull() == false) {
 			return node.asText();
 		} else {
 			return null;
@@ -240,7 +245,7 @@ public class ProcessInstance extends CamundaClient {
 	public String getBusinessKey() throws Exception {
 		checkResponseAvailable();
 		JsonNode node = currentResponseNode.get("businessKey");
-		if (node != null) {
+		if (node != null && node.isNull() == false) {
 			return node.asText();
 		} else {
 			return null;
@@ -250,7 +255,7 @@ public class ProcessInstance extends CamundaClient {
 	public Boolean getProcessInstanceEnded() throws Exception {
 		checkResponseAvailable();
 		JsonNode node = currentResponseNode.get("ended");
-		if (node != null) {
+		if (node != null && node.isNull() == false) {
 			return node.asBoolean();
 		} else {
 			return null;
@@ -260,7 +265,7 @@ public class ProcessInstance extends CamundaClient {
 	public Boolean getProcessInstanceSuspended() throws Exception {
 		checkResponseAvailable();
 		JsonNode node = currentResponseNode.get("suspended");
-		if (node != null) {
+		if (node != null && node.isNull() == false) {
 			return node.asBoolean();
 		} else {
 			return null;

@@ -76,6 +76,7 @@
 <%	} %>
 <%	if (timeout != null && timeout.trim().isEmpty() == false) { %>
 	<%=cid%>.setTimeout(<%=timeout%>);
+	<%=cid%>.setSocketTimeout(<%=timeout%>);
 <%	} %>
 	<%=cid%>.setProcessDefinitionKey(<%=processDefinitionKey%>);
 <%	if (businessKey != null && businessKey.trim().isEmpty() == false) { %>
