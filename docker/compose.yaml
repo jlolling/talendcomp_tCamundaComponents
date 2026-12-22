@@ -2,6 +2,8 @@
 #   docker compose -f docker/compose.yaml up -d --build
 # REST API: http://localhost:8080/engine-rest (Basic auth demo/demo)   Cockpit: http://localhost:8080 (demo/demo)
 # Without authentication: TESTENGINE_REST_AUTH_ENABLED=false docker compose -f docker/compose.yaml up -d
+# Project name, shown as group in Docker Desktop (default would be the folder name "docker")
+name: talendcomp-camunda
 services:
   camunda:
     build: ./camunda-engine
