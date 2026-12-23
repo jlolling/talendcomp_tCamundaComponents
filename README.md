@@ -16,6 +16,9 @@ The overview, installation, variable handling and known limitations are in the [
 
 The components can be downloaded in the Release section of this repository. `doc/tCamunda.docx` is the former manual and is no longer updated.
 
+## Compatibility
+The components work with Talend Studio and with [Talaxie](https://talaxie.github.io/) ([talaxie.deilink.fr](https://talaxie.deilink.fr)), the open source alternative to Talend Studio.
+
 ## Camunda engine for tests (Docker)
 `docker/` contains a local Camunda 7.24 engine (Community Edition) to test the components against.
 The official image `camunda/camunda-bpm-platform` is no longer available on Docker Hub, so the image is built
