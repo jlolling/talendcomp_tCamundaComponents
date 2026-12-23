@@ -11,6 +11,13 @@
 	<version>1.0</version>
 	<packaging>jar</packaging>
 
+	<licenses>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
 	<properties>
 		<camunda.version>7.24.0</camunda.version>
 		<spring-boot.version>3.5.5</spring-boot.version>
