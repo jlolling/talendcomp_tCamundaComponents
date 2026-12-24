@@ -2,7 +2,7 @@
 
 Talend components that start Camunda BPMN process instances and turn a Talend job into an **external task worker** of a Camunda process. The components use the REST API of the Camunda 7 engine.
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7 (tested with 7.24), code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7 (tested with 7.24), code state December 2026.
 > Camunda 8 uses another API (job workers instead of external tasks) and is not supported.
 
 ## Contents
@@ -65,7 +65,7 @@ tCamundaExtTaskUpdateVariables sets variables of the process instance and does n
 - Studio and job runtime need **Java 17** (Talend 8 or [Talaxie](https://talaxie.github.io/)).
 - Download the components from the [Releases](https://github.com/jlolling/talendcomp_tCamundaComponents/releases) of the project, or build them with `mvn clean install` (folder `target/components`). Copy all component folders into the user component folder of your Studio.
 - **Only tCamundaExtTaskFetchAndLock and tCamundaStartProcessInstance contain the libraries** (Apache HttpClient, Jackson). The answer components and tCamundaExtTaskClose use them through tCamundaExtTaskFetchAndLock, which every worker job contains anyway.
-- The components use Jackson 2.13. They can conflict with other components in the same job that bring another Jackson version.
+- The components use Jackson 2.23 (up to 8.4 Jackson 2.13). They can conflict with other components in the same job that bring another Jackson version.
 
 ## Connection settings
 

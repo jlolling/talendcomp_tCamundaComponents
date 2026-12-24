@@ -48,6 +48,9 @@ curl -u demo:demo -X POST -H 'Content-Type: application/json' \
 
 ## Release notes
 
+### 8.5
+- Security updates: jackson-databind 2.23.1 (was 2.13.4) and json-path 2.10.0 (was 2.8.0). No change in behaviour.
+
 ### 8.4
 - No more message "Unable to unregister mbean" at the end of a job with JMX and tCamundaExtTaskClose: the connection was closed twice.
 - The answer components report an error naming the component when the chosen Fetch and Lock component has not run before, instead of a NullPointerException.

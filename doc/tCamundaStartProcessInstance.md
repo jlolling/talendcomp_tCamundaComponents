@@ -2,7 +2,7 @@
 
 Starts a Camunda BPMN process instance with process variables and a business key. Optionally the variables of the new instance are returned as output flow. Part of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tCamunda.md#parameter-input-kinds).
 
 ## How it works
