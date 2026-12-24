@@ -2,7 +2,7 @@
 
 Closes a [tCamundaExtTaskFetchAndLock](tCamundaExtTaskFetchAndLock.md): its HTTP connection and, if JMX monitoring is enabled, its MBean registration. Part of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 
 ## How it works
 

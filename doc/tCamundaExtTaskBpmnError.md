@@ -2,7 +2,7 @@
 
 Answers an external task with a **BPMN error**: a business problem that the process handles itself, for example "customer not found". The process continues at the error boundary event with the same error code. Part of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tCamunda.md#parameter-input-kinds).
 
 ## How it works

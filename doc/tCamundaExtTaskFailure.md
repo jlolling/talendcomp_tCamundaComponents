@@ -2,7 +2,7 @@
 
 Answers an external task with a **failure**: a technical problem, for example a database that is not reachable. The engine offers the task again after a timeout, or creates an incident when no retries are left. Part of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tCamunda.md#parameter-input-kinds).
 
 ## How it works

@@ -2,7 +2,7 @@
 
 Removes the lock of an external task without answering it. The task can be fetched again at once, by this or another worker. Part of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tCamunda.md#parameter-input-kinds).
 
 ## How it works

@@ -2,7 +2,7 @@
 
 Fetches and locks external tasks of a Camunda topic, again and again, and delivers them as flow. A job with this component is an external task worker; the answers are sent by the other components of the [tCamunda suite](tCamunda.md).
 
-> **Applies to:** component version 8.4 (`pom.xml`), Camunda 7, code state December 2026.
+> **Applies to:** component version 8.5 (`pom.xml`), Camunda 7, code state December 2026.
 > The column *Input* of the tables is explained in [Parameter input kinds](tCamunda.md#parameter-input-kinds).
 
 ## How it works
